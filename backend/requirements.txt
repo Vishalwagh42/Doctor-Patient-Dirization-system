@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+python-multipart
+python-dotenv
+numpy
+requests
+openai-whisper
+pyannote.audio
+openai
+spacy
+transformers
+torch
+torchaudio

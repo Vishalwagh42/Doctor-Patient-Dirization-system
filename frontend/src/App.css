@@ -1,0 +1,304 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 
+  -------------------------------------------------------------
+  MEDIVOICE AI - PREMIUM DESIGN SYSTEM & THEME TOKENS
+  -------------------------------------------------------------
+*/
+
+:root {
+  /* Light Medical Theme - Fresh, clinical, trustworthy */
+  --med-primary: 13, 148, 136;     /* #0d9488 - Teal 600 */
+  --med-primary-hover: 15, 118, 110; /* #0f766e - Teal 700 */
+  --med-secondary: 2, 132, 199;    /* #0284c7 - Blue 600 */
+  --med-success: 16, 185, 129;     /* #10b981 - Emerald 500 */
+  --med-warning: 245, 158, 11;     /* #f59e0b - Amber 500 */
+  --med-critical: 239, 68, 68;     /* #ef4444 - Red 500 */
+  --med-navy: 15, 23, 42;          /* #0f172a - Slate 900 */
+  --med-slate-bg: 248, 250, 252;   /* #f8fafc - Slate 50 */
+  --med-card-bg: 255, 255, 255;    /* White */
+  --med-border: 226, 232, 240;     /* #e2e8f0 - Slate 200 */
+  --med-text-main: 51, 65, 85;     /* #334155 - Slate 700 */
+  --med-text-heading: 15, 23, 42;  /* #0f172a - Slate 900 */
+  --med-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 8px -1px rgba(0, 0, 0, 0.03);
+  --med-shadow-hover: 0 12px 30px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Dark Medical Theme - Specialized, high-tech, reduced strain */
+.theme-dark {
+  --med-slate-bg: 11, 15, 26;      /* #0b0f1a - Deep slate */
+  --med-card-bg: 22, 32, 50;       /* #162032 - Slate 850 */
+  --med-border: 38, 52, 74;        /* Dark border */
+  --med-text-main: 148, 163, 184;  /* #94a3b8 - Slate 400 */
+  --med-text-heading: 255, 255, 255; /* White */
+  --med-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+  --med-shadow-hover: 0 15px 35px -5px rgba(0, 0, 0, 0.4);
+}
+
+@layer base {
+  body {
+    background-color: rgb(var(--med-slate-bg));
+    color: rgb(var(--med-text-main));
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply antialiased transition-colors duration-300;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    color: rgb(var(--med-text-heading));
+    @apply font-extrabold tracking-tight;
+  }
+}
+
+@layer components {
+  /* 
+    -------------------------------------------------------------
+    PREMIUM WORKSPACE BUTTONS
+    -------------------------------------------------------------
+  */
+  .btn-primary {
+    background-color: rgb(var(--med-primary));
+    color: #ffffff;
+    @apply px-5 py-2.5 rounded-xl font-bold shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  
+  .btn-primary:hover {
+    background-color: rgb(var(--med-primary-hover));
+  }
+
+  .btn-secondary {
+    background-color: rgb(var(--med-card-bg));
+    color: rgb(var(--med-text-main));
+    border: 1px solid rgb(var(--med-border));
+    @apply px-5 py-2.5 rounded-xl font-bold shadow-sm hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 outline-none focus:ring-2 focus:ring-slate-400;
+  }
+
+  .theme-dark .btn-secondary:hover {
+    @apply bg-slate-800 text-white;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    PREMIUM CARD CONTAINER DESIGN SYSTEM
+    -------------------------------------------------------------
+  */
+  .card {
+    background-color: rgb(var(--med-card-bg));
+    border: 1px solid rgb(var(--med-border));
+    box-shadow: var(--med-shadow);
+    @apply rounded-2xl p-6 transition-all duration-300 hover:shadow-lg;
+  }
+
+  .card-premium {
+    @apply card relative overflow-hidden;
+  }
+  
+  /* Sheen effect on card hover */
+  .card-premium::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-25deg);
+    transition: 0.75s;
+  }
+
+  .card-premium:hover::after {
+    left: 125%;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    SECURE INPUTS & FORM FIELDS
+    -------------------------------------------------------------
+  */
+  .input-field {
+    width: 100%;
+    background-color: rgb(var(--med-slate-bg));
+    border: 1px solid rgb(var(--med-border));
+    color: rgb(var(--med-text-heading));
+    @apply rounded-xl px-4 py-3 text-sm font-semibold outline-none transition-all duration-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent placeholder:text-slate-400;
+  }
+  
+  .label {
+    @apply block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5;
+  }
+
+  /* SOAP textarea custom adjustments */
+  .soap-textarea {
+    @apply input-field font-semibold leading-relaxed text-slate-700 min-h-[100px] resize-y;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    SPACIOUS CLINICAL TABLES & GRIDS
+    -------------------------------------------------------------
+  */
+  .med-table-container {
+    @apply overflow-x-auto border border-slate-200 rounded-2xl shadow-sm bg-white;
+  }
+  
+  .theme-dark .med-table-container {
+    background-color: rgb(var(--med-card-bg));
+    border-color: rgb(var(--med-border));
+  }
+
+  .med-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .med-table th {
+    background-color: rgb(var(--med-slate-bg));
+    color: rgb(var(--med-text-main));
+    @apply px-6 py-4 font-bold text-xs uppercase tracking-wider border-b border-slate-100;
+  }
+  
+  .theme-dark .med-table th {
+    border-color: rgb(var(--med-border));
+  }
+
+  .med-table td {
+    @apply px-6 py-4 border-b border-slate-50 font-semibold align-middle transition-colors duration-150;
+  }
+
+  .theme-dark .med-table td {
+    border-color: rgb(var(--med-border));
+  }
+
+  .med-table tr:hover td {
+    background-color: rgba(13, 148, 136, 0.02);
+  }
+
+  /* 
+    -------------------------------------------------------------
+    CLINICAL STATUS BADGES (TRIAGE & SESSION STREAMS)
+    -------------------------------------------------------------
+  */
+  .badge-critical {
+    @apply bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide;
+  }
+  .badge-high {
+    @apply bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide;
+  }
+  .badge-medium {
+    @apply bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide;
+  }
+  .badge-normal {
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    DYNAMIC SIDEBAR LAYOUT STYLING
+    -------------------------------------------------------------
+  */
+  .sidebar-container {
+    background-color: rgb(var(--med-navy));
+    @apply w-64 text-slate-400 flex flex-col h-screen sticky top-0 left-0 border-r border-slate-800 shadow-2xl;
+  }
+
+  .sidebar-link-active {
+    background: linear-gradient(135deg, rgb(var(--med-primary)) 0%, rgb(var(--med-primary-hover)) 100%);
+    color: #ffffff;
+    @apply shadow-md shadow-teal-500/20 border-l-4 border-teal-300;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    CLINICAL TIMELINE & SCHEDULING SYSTEM
+    -------------------------------------------------------------
+  */
+  .timeline-line {
+    @apply absolute left-[15px] top-1.5 bottom-1.5 w-0.5 bg-slate-200;
+  }
+  
+  .theme-dark .timeline-line {
+    @apply bg-slate-800;
+  }
+
+  .timeline-bullet {
+    @apply absolute -left-[20px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-350 shadow-sm z-10;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    MODALS & POPUP INTERACTION LAYERS
+    -------------------------------------------------------------
+  */
+  .modal-overlay {
+    @apply fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300;
+  }
+
+  .modal-container {
+    background-color: rgb(var(--med-card-bg));
+    border: 1px solid rgb(var(--med-border));
+    animation: zoomInModal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    @apply rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden;
+  }
+
+  /* 
+    -------------------------------------------------------------
+    CUSTOM SCROLLBAR VAULT
+    -------------------------------------------------------------
+  */
+  .transcript-window::-webkit-scrollbar {
+    width: 6px;
+  }
+  .transcript-window::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .transcript-window::-webkit-scrollbar-thumb {
+    background-color: rgba(var(--med-primary), 0.2);
+    border-radius: 10px;
+  }
+  .transcript-window::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(var(--med-primary), 0.4);
+  }
+}
+
+/* 
+  -------------------------------------------------------------
+  CSS ANIMATIONS & EFFECTS
+  -------------------------------------------------------------
+*/
+
+@keyframes zoomInModal {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Micro-interaction focus state animations */
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+/* 
+  -------------------------------------------------------------
+  RESPONSIVE GRID ADAPTATION BREAKPOINTS
+  -------------------------------------------------------------
+*/
+@media (max-width: 1024px) {
+  .sidebar-container {
+    @apply hidden; /* Renders as mobile collapsible menu if needed */
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    @apply p-4 rounded-xl;
+  }
+  
+  .med-table th, .med-table td {
+    @apply px-4 py-3 text-xs;
+  }
+}

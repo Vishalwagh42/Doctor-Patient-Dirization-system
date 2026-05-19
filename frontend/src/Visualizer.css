@@ -1,0 +1,107 @@
+/* Dynamic organic equaliser sound waves */
+@keyframes eqWing {
+  0%, 100% {
+    transform: scaleY(0.3);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+}
+
+/* Dynamic expanding ripple wave sound waves */
+@keyframes aiRipple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Organic floating fluid core blobs shifting */
+@keyframes aiBlob1 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(14px, -10px) scale(1.15) rotate(120deg);
+  }
+  66% {
+    transform: translate(-10px, 14px) scale(0.9) rotate(240deg);
+  }
+}
+
+@keyframes aiBlob2 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(-12px, 14px) scale(0.9) rotate(120deg);
+  }
+  66% {
+    transform: translate(14px, -12px) scale(1.15) rotate(240deg);
+  }
+}
+
+@keyframes aiBlob3 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(12px, -14px) scale(1.08) rotate(120deg);
+  }
+  66% {
+    transform: translate(-14px, 10px) scale(0.85) rotate(240deg);
+  }
+}
+
+/* Dynamic glow breathing animation for active microphone core */
+@keyframes aiCorePulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.85));
+  }
+}
+
+/* Apply animations to active visualizer classes */
+.animate-eq-wing {
+  animation: eqWing 0.8s ease-in-out infinite alternate;
+}
+
+.animate-ai-ripple {
+  animation: aiRipple 2.7s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+}
+
+.animate-ai-blob-1 {
+  animation: aiBlob1 7s infinite linear;
+}
+
+.animate-ai-blob-2 {
+  animation: aiBlob2 7s infinite linear;
+}
+
+.animate-ai-blob-3 {
+  animation: aiBlob3 7s infinite linear;
+}
+
+.animate-ai-core-pulse {
+  animation: aiCorePulse 1.8s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin 9s linear infinite;
+}
+
+/* Grid background dot overlay for premium visualizer card */
+.bg-radial-grid {
+  background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px);
+  background-size: 16px 16px;
+}

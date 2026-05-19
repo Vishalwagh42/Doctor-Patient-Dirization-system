@@ -1,0 +1,35 @@
+{
+  "user": {
+    "name": "Dr. Maya Patel",
+    "email": "doctor@example.com",
+    "password": "securepass123"
+  },
+  "patient": {
+    "name": "Robert Jones",
+    "dob": "1987-07-11",
+    "phone": "+15551234567"
+  },
+  "conversation": {
+    "doctorName": "Dr. Maya Patel",
+    "patientName": "Robert Jones",
+    "dateTime": "2026-05-18T10:30:00Z",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "text": "Please describe your symptoms.",
+        "timestamp": "2026-05-18T10:31:05.000Z"
+      },
+      {
+        "speaker": "Patient",
+        "text": "I have a fever and a sore throat for two days.",
+        "timestamp": "2026-05-18T10:31:25.000Z"
+      }
+    ],
+    "summary": "The patient reports fever and sore throat, likely viral infection. Monitor symptoms and consider acetaminophen.",
+    "extractedSymptoms": ["fever", "sore throat"],
+    "extractedMedicines": ["acetaminophen"],
+    "followUpNotes": ["Schedule follow-up call in 3 days"]
+  }
+}
