@@ -3,6 +3,7 @@ node_modules/
 **/node_modules/
 
 # Python
+.venv/
 venv/
 __pycache__/
 *.py[cod]
@@ -15,6 +16,7 @@ uploads/
 backend/uploads/
 
 # Environment files
+.env
 *.env
 .env.local
 .env.*.local
