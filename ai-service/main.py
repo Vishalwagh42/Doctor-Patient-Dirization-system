@@ -1,7 +1,7 @@
 from fastapi import FastAPI, UploadFile, File, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Any, Dict
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ if dotenv_path.exists():
     try:
         from dotenv import load_dotenv
         load_dotenv(dotenv_path=dotenv_path)
+        print(f'✅ Loaded .env from {dotenv_path}')
     except Exception:
         with open(dotenv_path, 'r') as f:
             for line in f:
@@ -19,6 +20,13 @@ if dotenv_path.exists():
                 if line and not line.startswith('#') and '=' in line:
                     k, v = line.split('=', 1)
                     os.environ[k.strip()] = v.strip().strip("'").strip('"')
+        print(f'✅ Manually loaded .env from {dotenv_path}')
+
+# Verify API key is loaded
+if os.environ.get('OPENAI_API_KEY'):
+    print(f'✅ OPENAI_API_KEY loaded successfully (length: {len(os.environ.get("OPENAI_API_KEY"))})')
+else:
+    print('⚠️  OPENAI_API_KEY is NOT configured in environment')
 
 from ai_pipeline import process_conversation_audio
 
@@ -49,9 +57,9 @@ class SOAPNote(BaseModel):
 class AIAnalysisResponse(BaseModel):
     summary: str | None = None
     soap_note: SOAPNote | None = None
-    extractedSymptoms: List[str] = []
-    extractedMedicines: List[str] = []
-    followUpNotes: List[str] = []
+    extractedSymptoms: List[str] = Field(default_factory=list)
+    extractedMedicines: List[str] = Field(default_factory=list)
+    followUpNotes: List[str] = Field(default_factory=list)
     urgencyLevel: str = "Normal"
 
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Users, Activity, Clock, ChevronRight, Search, Sparkles, AlertCircle, ArrowUpDown, UserPlus, Heart, CheckCircle2 } from 'lucide-react';
 import { fetchPatients, fetchQueue, servePatient, createPatient } from '../services/api';
-import { getUser } from '../services/auth';
+import { clearAuth, getUser, isAuthenticated } from '../services/auth';
 import PatientDashboard from './PatientDashboard';
 
 const DashboardPage = () => {
@@ -26,14 +26,26 @@ const DashboardPage = () => {
   const [modalSuccess, setModalSuccess] = useState('');
 
   const loadData = async () => {
+    if (!isAuthenticated()) {
+      clearAuth();
+      navigate('/login', { replace: true });
+      return;
+    }
+
     try {
       const { data: patientsData } = await fetchPatients();
       setPatients(patientsData);
-      
+
       const { data: queueData } = await fetchQueue();
       setQueue(queueData);
+      setError('');
     } catch (err) {
-      setError('Unable to load dashboard data.');
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        clearAuth();
+        navigate('/login', { replace: true });
+        return;
+      }
+      setError(err?.response?.data?.detail || err?.response?.data?.error || 'Unable to load dashboard data.');
     }
   };
 
@@ -44,17 +56,15 @@ const DashboardPage = () => {
       loadData();
     }, 15000);
     return () => clearInterval(interval);
-  }, []);
+  }, [navigate]);
 
   const handleServePatient = async (patientId) => {
     try {
       await servePatient(patientId);
-      // Refresh local queue
       await loadData();
-      // Directly start a new conversation session
-      const { data: newSession } = await navigate('/session/new', { state: { autoSelectPatientId: patientId } });
+      navigate('/session/new', { state: { autoSelectPatientId: patientId } });
     } catch (err) {
-      setError('Failed to serve patient from queue.');
+      setError(err.response?.data?.error || 'Failed to serve patient from queue.');
     }
   };
 
@@ -117,7 +127,7 @@ const DashboardPage = () => {
       return sortOrder === 'asc' ? comparison : -comparison;
     });
 
-  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">

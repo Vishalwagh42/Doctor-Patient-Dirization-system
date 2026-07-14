@@ -85,14 +85,16 @@ const SummaryPage = () => {
   const handleSaveFollowUp = async () => {
     setError('');
     setSuccess('');
-    if (!session?.patientId?._id) return;
+    const patientId = typeof session?.patientId === 'object' ? session.patientId._id : session?.patientId;
+    if (!patientId) return;
     try {
       const filteredReminders = reminders.filter(r => r.trim() !== '');
-      await saveFollowUp(session.patientId._id, { nextVisitDate, reminders: filteredReminders });
+      await saveFollowUp(patientId, { nextVisitDate, reminders: filteredReminders });
       setSuccess('Follow-up instructions and calendar date saved!');
       setTimeout(() => setSuccess(''), 5000);
     } catch (err) {
-      setError('Failed to save follow-up timelines.');
+      console.error(err);
+      setError(`Failed to save follow-up timelines: ${err.response?.data?.detail || err.message}`);
     }
   };
 
@@ -104,7 +106,8 @@ const SummaryPage = () => {
       setError('Please choose a file to upload.');
       return;
     }
-    if (!session?.patientId?._id) return;
+    const patientId = typeof session?.patientId === 'object' ? session.patientId._id : session?.patientId;
+    if (!patientId) return;
 
     setUploadingReport(true);
     try {
@@ -115,14 +118,16 @@ const SummaryPage = () => {
       const fileExt = reportFile.name.split('.').pop().toLowerCase();
       formData.append('fileType', ['png', 'jpg', 'jpeg'].includes(fileExt) ? 'image' : 'pdf');
 
-      await uploadReport(session.patientId._id, formData);
+      const patientId = typeof session?.patientId === 'object' ? session.patientId._id : session?.patientId;
+      await uploadReport(patientId, formData);
       setSuccess('Radiology / blood test report added successfully!');
       setReportTitle('');
       setReportFile(null);
       await loadSession();
       setTimeout(() => setSuccess(''), 5000);
     } catch (err) {
-      setError('Medical report upload failed.');
+      console.error(err);
+      setError(`Medical report upload failed: ${err.response?.data?.detail || err.message}`);
     } finally {
       setUploadingReport(false);
     }
@@ -265,13 +270,26 @@ const SummaryPage = () => {
                 <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
                   <Pill className="text-blue-500" size={20} /> Medications Mentioned
                 </h2>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-col gap-2">
                   {session.extractedMedicines?.length > 0 ? (
-                    session.extractedMedicines.map((item, idx) => (
-                      <span key={idx} className="bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1 rounded-lg text-xs font-bold">
-                        {item}
-                      </span>
-                    ))
+                    session.extractedMedicines.map((item, idx) => {
+                      if (typeof item === 'object') {
+                        return (
+                          <div key={idx} className="bg-blue-50 border border-blue-100 p-3 rounded-lg text-xs font-semibold text-blue-900">
+                            <div className="font-bold text-sm mb-1">{item.name}</div>
+                            {item.dose && <div><span className="opacity-75 text-[10px] uppercase tracking-wider">Dose:</span> {item.dose}</div>}
+                            {item.frequency && <div><span className="opacity-75 text-[10px] uppercase tracking-wider">Freq:</span> {item.frequency}</div>}
+                            {item.duration && <div><span className="opacity-75 text-[10px] uppercase tracking-wider">Duration:</span> {item.duration}</div>}
+                            {item.route && <div><span className="opacity-75 text-[10px] uppercase tracking-wider">Route:</span> {item.route}</div>}
+                          </div>
+                        );
+                      }
+                      return (
+                        <span key={idx} className="bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1 rounded-lg text-xs font-bold inline-block w-fit">
+                          {item}
+                        </span>
+                      );
+                    })
                   ) : (
                     <span className="text-slate-400 italic text-xs">No medicines detected.</span>
                   )}
@@ -293,9 +311,10 @@ const SummaryPage = () => {
                 {!isPatient && (
                   <button 
                     onClick={handleSaveFollowUp}
-                    className="p-1.5 border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-medical-600 rounded-lg shadow-sm"
+                    className="btn-primary py-2 px-4 shadow-md text-xs font-bold flex items-center gap-2"
+                    title="Send Schedule to Patient"
                   >
-                    <Save size={14} />
+                    <Save size={14} /> Send to Patient
                   </button>
                 )}
               </div>

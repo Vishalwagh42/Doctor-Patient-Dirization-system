@@ -1,9 +1,14 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
-import { getToken } from '../services/auth';
+import { Navigate, useLocation } from 'react-router-dom';
+import { isAuthenticated } from '../services/auth';
 
 const ProtectedRoute = ({ children }) => {
-  return getToken() ? children : <Navigate to="/login" replace />;
+  const location = useLocation();
+  if (!isAuthenticated()) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  return children;
 };
 
 export default ProtectedRoute;

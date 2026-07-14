@@ -19,23 +19,114 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
+function resolveSpeaker(rawSpeaker, conversation) {
+  const label = String(rawSpeaker || '').trim().toLowerCase();
+  const doctorName = conversation.doctorName || 'Doctor';
+  const patientName = conversation.patientName || 'Patient';
+
+  if (label.includes('doctor') || label.includes('provider') || label.includes('dr.')) {
+    return { speaker: 'Doctor', speakerName: doctorName };
+  }
+  if (label.includes('patient') || label.includes('client')) {
+    return { speaker: 'Patient', speakerName: patientName };
+  }
+  if (label.includes('live') || label.includes('unknown') || label.includes('unidentified')) {
+    const last = conversation.segments?.[conversation.segments.length - 1];
+    const nextSpeaker = last?.speaker === 'Doctor' ? 'Patient' : 'Doctor';
+    return {
+      speaker: nextSpeaker,
+      speakerName: nextSpeaker === 'Doctor' ? doctorName : patientName,
+    };
+  }
+
+  return { speaker: 'Patient', speakerName: rawSpeaker || patientName };
+}
+
+function buildDialogueTranscript(conversation) {
+  return (conversation.segments || [])
+    .map((segment) => {
+      const role = segment.speaker || 'Patient';
+      const fallbackName = role === 'Doctor' ? conversation.doctorName : conversation.patientName;
+      const name = segment.speakerName || fallbackName || role;
+      return `${role} (${name}): ${segment.text || ''}`;
+    })
+    .filter(Boolean)
+    .join('\n');
+}
+
+function buildConversationPayload(conversation) {
+  const plain = conversation.toObject ? conversation.toObject() : conversation;
+  const segments = (plain.segments || []).map((segment) => {
+    const role = segment.speaker || 'Patient';
+    const fallbackName = role === 'Doctor' ? plain.doctorName : plain.patientName;
+    const speakerName = segment.speakerName || fallbackName || role;
+    return {
+      speaker: role,
+      speakerName,
+      text: segment.text || '',
+      timestamp: segment.timestamp,
+      duration: segment.duration,
+      sessionIndex: segment.sessionIndex,
+    };
+  });
+
+  return {
+    id: String(plain._id || plain.id || ''),
+    doctorId: plain.doctorId,
+    doctorName: plain.doctorName,
+    patientId: plain.patientId,
+    patientName: plain.patientName,
+    consentStatus: plain.consentStatus,
+    sessionStatus: plain.sessionStatus,
+    segments,
+    rawTranscript: buildDialogueTranscript({ ...plain, segments }),
+  };
+}
+
+function fallbackSummary(conversation) {
+  const dialogue = buildDialogueTranscript(conversation);
+  const text = dialogue.toLowerCase();
+  const symptoms = ['headache', 'dizziness', 'fever', 'cough', 'nausea', 'vomiting', 'chest pain', 'shortness of breath', 'pain', 'fatigue']
+    .filter((symptom) => text.includes(symptom));
+  const symptomsText = symptoms.length ? symptoms.join(', ') : 'reported symptoms';
+
+  return {
+    summary: dialogue || 'Consultation completed.',
+    soap_note: {
+      subjective: `Conversation recorded between ${conversation.doctorName} and ${conversation.patientName}. Patient reports ${symptomsText}.`,
+      objective: 'Objective examination details were not clearly recorded in the transcript.',
+      assessment: symptoms.length ? `Clinical review needed for ${symptomsText}.` : 'Clinical assessment pending physician review.',
+      plan: 'Review the saved doctor-patient transcript, confirm findings, and add treatment/follow-up instructions.',
+    },
+    extractedSymptoms: symptoms.map((symptom) => symptom.replace(/\b\w/g, (char) => char.toUpperCase())),
+    extractedMedicines: [],
+    followUpNotes: ['Review the completed consultation transcript.'],
+    urgencyLevel: text.includes('chest pain') || text.includes('shortness of breath') ? 'High' : 'Low',
+  };
+}
+
 // Helper to query Python AI microservice
 async function generateSummary(conversation) {
+  const payload = buildConversationPayload(conversation);
   try {
     const aiUrl = `${process.env.AI_SERVICE_URL || 'http://localhost:8001'}/analyze`;
     const response = await fetch(aiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ conversation }),
+      body: JSON.stringify({ conversation: payload }),
     });
     if (!response.ok) {
       console.error('AI service error:', response.statusText);
-      return { summary: '', soap_note: {}, extractedSymptoms: [], extractedMedicines: [], followUpNotes: [], urgencyLevel: 'Normal' };
+      return fallbackSummary(payload);
     }
-    return await response.json();
+    const summary = await response.json();
+    if (!summary.summary && !summary.soap_note?.subjective) {
+      return fallbackSummary(payload);
+    }
+    return summary;
   } catch (error) {
     console.error('Summary generation failed:', error);
-    return { summary: '', soap_note: {}, extractedSymptoms: [], extractedMedicines: [], followUpNotes: [], urgencyLevel: 'Normal' };
+    return fallbackSummary(payload);
   }
 }
 
@@ -81,11 +172,23 @@ router.post('/:sessionId/segment', authenticateToken, async (req, res) => {
       return res.status(403).json({ error: 'Access denied' });
     }
     const { sessionId } = req.params;
-    const { speaker, text, timestamp, duration, sessionIndex } = req.body;
+    const { speaker, speakerName, text, timestamp, duration, sessionIndex } = req.body;
     const conversation = await Conversation.findOne({ _id: sessionId, doctorId: req.user.userId });
     if (!conversation) return res.status(404).json({ error: 'Session not found' });
 
-    conversation.segments.push({ speaker, text, timestamp: timestamp ? new Date(timestamp) : new Date(), duration, sessionIndex });
+    const resolved = resolveSpeaker(speaker, conversation);
+    const segment = {
+      speaker: resolved.speaker,
+      speakerName: speakerName || resolved.speakerName,
+      text,
+      timestamp: timestamp ? new Date(timestamp) : new Date(),
+      duration,
+      sessionIndex,
+    };
+
+    conversation.segments.push(segment);
+    conversation.rawTranscript = buildDialogueTranscript(conversation);
+    conversation.dialogueTranscript = conversation.rawTranscript;
     if (text) {
       conversation.keywords = [...new Set([...(conversation.keywords || []), ...text.toLowerCase().split(/\W+/).filter(Boolean)])];
     }
@@ -93,7 +196,7 @@ router.post('/:sessionId/segment', authenticateToken, async (req, res) => {
 
     const io = req.app.get('socketio');
     if (io) {
-      io.to(sessionId).emit('transcript-update', { sessionId, speaker, text, timestamp, duration });
+      io.to(sessionId).emit('transcript-update', { sessionId, ...segment });
     }
     res.json({ success: true, sessionId });
   } catch (err) {
@@ -102,7 +205,7 @@ router.post('/:sessionId/segment', authenticateToken, async (req, res) => {
 });
 
 // POST Upload audio file
-router.post('/:sessionId/upload-audio', authenticateToken, upload.single('audio'), async (req, res) => {
+router.post('/:sessionId/upload-audio', authenticateToken, upload.fields([{ name: 'file', maxCount: 1 }, { name: 'audio', maxCount: 1 }]), async (req, res) => {
   try {
     if (req.user.role === 'patient') {
       return res.status(403).json({ error: 'Access denied' });
@@ -110,9 +213,10 @@ router.post('/:sessionId/upload-audio', authenticateToken, upload.single('audio'
     const { sessionId } = req.params;
     const conversation = await Conversation.findOne({ _id: sessionId, doctorId: req.user.userId });
     if (!conversation) return res.status(404).json({ error: 'Session not found' });
-    if (!req.file) return res.status(400).json({ error: 'Audio file required' });
+    const uploadedFile = req.files?.file?.[0] || req.files?.audio?.[0];
+    if (!uploadedFile) return res.status(400).json({ error: 'Audio file required' });
 
-    const relativePath = path.relative(path.join(__dirname, '../..'), req.file.path).replace(/\\/g, '/');
+    const relativePath = path.relative(path.join(__dirname, '../..'), uploadedFile.path).replace(/\\/g, '/');
     conversation.audioFilePath = relativePath;
     await conversation.save();
     res.json({ success: true, filePath: relativePath });
@@ -131,18 +235,20 @@ router.post('/:sessionId/complete', authenticateToken, async (req, res) => {
     const conversation = await Conversation.findOne({ _id: sessionId, doctorId: req.user.userId });
     if (!conversation) return res.status(404).json({ error: 'Session not found' });
     
-    if (conversation.sessionStatus === 'completed') {
-      return res.status(400).json({ error: 'Session already completed' });
+    if (conversation.sessionStatus === 'completed' && conversation.soapNote?.subjective) {
+      return res.json(conversation);
     }
 
     conversation.sessionStatus = 'completed';
     conversation.dateTime = conversation.dateTime || new Date();
+    conversation.rawTranscript = buildDialogueTranscript(conversation);
+    conversation.dialogueTranscript = conversation.rawTranscript;
     await conversation.save();
 
     // Call Python AI synthesis microservice
     const summary = await generateSummary(conversation);
     
-    conversation.summary = summary.summary || '';
+    conversation.summary = summary.summary || summary.soap_note?.subjective || conversation.rawTranscript || 'Consultation completed.';
     conversation.soapNote = summary.soap_note || {};
     conversation.extractedSymptoms = summary.extractedSymptoms || [];
     conversation.extractedMedicines = summary.extractedMedicines || [];
@@ -181,7 +287,9 @@ router.post('/:sessionId/regenerate', authenticateToken, async (req, res) => {
     // Call Python AI synthesis microservice using existing or updated segments
     const summary = await generateSummary(conversation);
     
-    conversation.summary = summary.summary || '';
+    conversation.rawTranscript = buildDialogueTranscript(conversation);
+    conversation.dialogueTranscript = conversation.rawTranscript;
+    conversation.summary = summary.summary || summary.soap_note?.subjective || conversation.rawTranscript || '';
     conversation.soapNote = summary.soap_note || {};
     conversation.extractedSymptoms = summary.extractedSymptoms || [];
     conversation.extractedMedicines = summary.extractedMedicines || [];
@@ -213,11 +321,26 @@ router.put('/:sessionId', authenticateToken, async (req, res) => {
       return res.status(403).json({ error: 'Access denied' });
     }
     const { sessionId } = req.params;
-    const { soapNote, extractedSymptoms, extractedMedicines, followUpNotes, urgencyLevel, summary } = req.body;
+    const { soapNote, extractedSymptoms, extractedMedicines, followUpNotes, urgencyLevel, summary, segments } = req.body;
     
     const conversation = await Conversation.findOne({ _id: sessionId, doctorId: req.user.userId });
     if (!conversation) return res.status(404).json({ error: 'Session not found' });
 
+    if (Array.isArray(segments)) {
+      conversation.segments = segments.map((segment) => {
+        const resolved = resolveSpeaker(segment.speaker, conversation);
+        return {
+          speaker: resolved.speaker,
+          speakerName: segment.speakerName || resolved.speakerName,
+          text: segment.text || '',
+          timestamp: segment.timestamp ? new Date(segment.timestamp) : new Date(),
+          duration: segment.duration,
+          sessionIndex: segment.sessionIndex,
+        };
+      });
+      conversation.rawTranscript = buildDialogueTranscript(conversation);
+      conversation.dialogueTranscript = conversation.rawTranscript;
+    }
     if (soapNote) conversation.soapNote = soapNote;
     if (extractedSymptoms) conversation.extractedSymptoms = extractedSymptoms;
     if (extractedMedicines) conversation.extractedMedicines = extractedMedicines;

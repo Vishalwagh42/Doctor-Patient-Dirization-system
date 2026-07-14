@@ -25,7 +25,7 @@ const NewSessionPage = () => {
         const servedId = location.state?.autoSelectPatientId;
         if (servedId) {
           setPatientId(servedId);
-          const matched = data.find(p => p._id === servedId);
+          const matched = data.find(p => (p._id || p.id || p.patientId) === servedId);
           if (matched) {
             setPatientName(matched.name);
             setPatientEmail(matched.email || '');
@@ -44,7 +44,7 @@ const NewSessionPage = () => {
     const selectedId = e.target.value;
     setPatientId(selectedId);
     if (selectedId) {
-      const selected = patients.find(p => p._id === selectedId);
+      const selected = patients.find(p => (p._id || p.id || p.patientId) === selectedId);
       if (selected) {
         setPatientName(selected.name);
         setPatientEmail(selected.email || '');
@@ -70,7 +70,7 @@ const NewSessionPage = () => {
       // If creating a brand new patient profile on-the-fly
       if (!activePatientId) {
         const { data: newPatient } = await createPatient({ name: patientName, email: patientEmail });
-        activePatientId = newPatient._id;
+        activePatientId = newPatient?._id || newPatient?.id || newPatient?.patientId;
       }
 
       const { data: session } = await startSession({
@@ -79,7 +79,7 @@ const NewSessionPage = () => {
       });
 
       // Navigate to the live recording transcription room
-      navigate(`/session/${session._id}/live`);
+      navigate(`/session/${session?._id || session?.id}/live`);
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.error || 'Unable to initiate clinical recording session.');
@@ -127,7 +127,7 @@ const NewSessionPage = () => {
           >
             <option value="">-- [Register New Patient Profile On-The-Fly] --</option>
             {patients.map((patient) => (
-              <option key={patient._id} value={patient._id}>
+              <option key={patient._id || patient.id || patient.patientId} value={patient._id || patient.id || patient.patientId}>
                 {patient.name} {patient.patientId ? `(${patient.patientId})` : ''}
               </option>
             ))}

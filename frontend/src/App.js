@@ -11,19 +11,28 @@ import PatientSessionsPage from './pages/PatientSessionsPage';
 import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 import ProtectedRoute from './components/ProtectedRoute';
-import { getToken } from './services/auth';
+import { isAuthenticated as getAuthState } from './services/auth';
 
 import Layout from './components/Layout';
 
 const App = () => {
-  const isAuthenticated = !!getToken();
+  const isAuthenticated = getAuthState();
 
   return (
     <div className="app-shell min-h-screen bg-slate-50 text-slate-900 font-sans">
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+        <Route
+          path="/login"
+          element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <LoginPage />}
+        />
+        <Route
+          path="/register"
+          element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <RegisterPage />}
+        />
+        <Route
+          path="/"
+          element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />}
+        />
         <Route path="/dashboard" element={<ProtectedRoute><Layout><DashboardPage /></Layout></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Layout><ProfilePage /></Layout></ProtectedRoute>} />
         <Route path="/session/new" element={<ProtectedRoute><Layout><NewSessionPage /></Layout></ProtectedRoute>} />
@@ -32,6 +41,7 @@ const App = () => {
         <Route path="/patients/:patientId" element={<ProtectedRoute><Layout><PatientSessionsPage /></Layout></ProtectedRoute>} />
         <Route path="/session/:sessionId" element={<ProtectedRoute><Layout><DetailPage /></Layout></ProtectedRoute>} />
         <Route path="/session/:sessionId/summary" element={<ProtectedRoute><Layout><SummaryPage /></Layout></ProtectedRoute>} />
+        <Route path="*" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />} />
       </Routes>
     </div>
   );

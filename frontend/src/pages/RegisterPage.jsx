@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { saveAuth } from '../services/auth';
 import { register } from '../services/api';
 import { Activity } from 'lucide-react';
@@ -11,13 +11,15 @@ const RegisterPage = () => {
   const [role, setRole] = useState('doctor');
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/dashboard';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const { data } = await register({ name, email, password, role });
       saveAuth({ token: data.token, user: data.user });
-      navigate('/dashboard');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed');
     }

@@ -153,14 +153,16 @@ const DetailPage = () => {
   const handleSaveFollowUp = async () => {
     setError('');
     setSuccess('');
-    if (!session?.patientId?._id) return;
+    const patientId = typeof session?.patientId === 'object' ? session.patientId._id : session?.patientId;
+    if (!patientId) return;
     try {
       const filteredReminders = reminders.filter(r => r.trim() !== '');
-      await saveFollowUp(session.patientId._id, { nextVisitDate, reminders: filteredReminders });
+      await saveFollowUp(patientId, { nextVisitDate, reminders: filteredReminders });
       setSuccess('Follow-up instructions and calendar date saved!');
       setTimeout(() => setSuccess(''), 5000);
     } catch (err) {
-      setError('Failed to save follow-up timelines.');
+      console.error(err);
+      setError(`Failed to save follow-up timelines: ${err.response?.data?.detail || err.message}`);
     }
   };
 
@@ -172,7 +174,8 @@ const DetailPage = () => {
       setError('Please choose a physical file to upload.');
       return;
     }
-    if (!session?.patientId?._id) return;
+    const patientId = typeof session?.patientId === 'object' ? session.patientId._id : session?.patientId;
+    if (!patientId) return;
 
     setUploadingReport(true);
     try {
@@ -183,7 +186,8 @@ const DetailPage = () => {
       const fileExt = reportFile.name.split('.').pop().toLowerCase();
       formData.append('fileType', ['png', 'jpg', 'jpeg'].includes(fileExt) ? 'image' : 'pdf');
 
-      await uploadReport(session.patientId._id, formData);
+      const patientId = typeof session?.patientId === 'object' ? session.patientId._id : session?.patientId;
+      await uploadReport(patientId, formData);
       setSuccess('Radiology / blood test report added successfully!');
       setReportTitle('');
       setReportFile(null);
@@ -191,13 +195,14 @@ const DetailPage = () => {
       await loadSession();
       setTimeout(() => setSuccess(''), 5000);
     } catch (err) {
-      setError('Medical report upload failed.');
+      console.error(err);
+      setError(`Medical report upload failed: ${err.response?.data?.detail || err.message}`);
     } finally {
       setUploadingReport(false);
     }
   };
 
-  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
   const getUrgencyBadge = (level) => {
     const critColors = {
       'Critical': 'bg-red-100 text-red-700 border-red-200',
@@ -512,10 +517,10 @@ const DetailPage = () => {
                 {!isPatient && (
                   <button 
                     onClick={handleSaveFollowUp}
-                    className="p-2 border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-medical-600 rounded-xl shadow-sm transition-all"
-                    title="Save Schedule"
+                    className="btn-primary py-2 px-4 shadow-md text-xs font-bold flex items-center gap-2"
+                    title="Send Schedule to Patient"
                   >
-                    <Save size={16} />
+                    <Save size={14} /> Send to Patient
                   </button>
                 )}
               </div>

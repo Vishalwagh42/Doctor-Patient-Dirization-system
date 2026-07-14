@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const SegmentSchema = new mongoose.Schema({
   speaker: { type: String, enum: ['Doctor', 'Patient'], required: true },
+  speakerName: { type: String, default: '' },
   text: { type: String, required: true },
   timestamp: { type: Date, required: true },
   duration: { type: Number },
@@ -22,6 +23,8 @@ const ConversationSchema = new mongoose.Schema({
   patientName: { type: String, required: true },
   dateTime: { type: Date, default: Date.now },
   audioFilePath: { type: String },
+  rawTranscript: { type: String, default: '' },
+  dialogueTranscript: { type: String, default: '' },
   summary: { type: String, default: '' },
   soapNote: { type: SoapNoteSchema, default: () => ({}) },
   extractedSymptoms: { type: [String], default: [] },

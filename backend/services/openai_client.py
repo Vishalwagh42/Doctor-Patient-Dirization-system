@@ -1,93 +1,189 @@
 """
 OpenAI & Ollama client wrapper for clinical transcript processing.
 
-This module provides a simple interface for the project to call OpenAI
-and local Ollama services for transcription, speaker separation, and SOAP generation.
-It loads the environment variable `OPENAI_API_KEY` and falls back gracefully
-to local Ollama or heuristics if API keys or tokens are missing.
+This module provides a production-ready interface for audio transcription,
+speaker diarization, and clinical SOAP note generation.
+It supports faster-whisper for ASR, pyannote/speaker-diarization-3.1 for speaker
+separation, and OpenAI or Ollama for structured clinical note generation.
 """
-import os
+import importlib
 import json
-import requests
-from typing import Dict, Any, List
-import torch
+import logging
+import os
+import urllib.error
+import urllib.request
+import warnings
+from pathlib import Path
+from typing import Dict, Any, List, Optional
 
-# Try loading optional machine learning libraries
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
+# Verify API key is loaded
+if os.getenv("OPENAI_API_KEY"):
+    print(f'✅ OPENAI_API_KEY loaded successfully in backend/services/openai_client.py (length: {len(os.getenv("OPENAI_API_KEY"))})')
+else:
+    print('⚠️  OPENAI_API_KEY is NOT configured in backend/services/openai_client.py')
+
+try:
+    import requests
+except Exception:  # pragma: no cover - fallback for broken environments
+    requests = None
+
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    torch = None
+    HAS_TORCH = False
+
 try:
     from transformers import pipeline
     HAS_TRANSFORMERS = True
 except ImportError:
+    pipeline = None
     HAS_TRANSFORMERS = False
 
-try:
-    from pyannote.audio import Pipeline
-    HAS_PYANNO = True
-except ImportError:
-    HAS_PYANNO = False
+HAS_PYANNO = False
+Pipeline = None
 
-from openai import OpenAI
+try:
+    from faster_whisper import WhisperModel
+    HAS_FASTER_WHISPER = True
+except ImportError:
+    WhisperModel = None
+    HAS_FASTER_WHISPER = False
+
+try:
+    from openai import OpenAI
+    HAS_OPENAI = True
+except ImportError:
+    OpenAI = None
+    HAS_OPENAI = False
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
 class OpenAIClient:
     def __init__(self, api_key: str = None):
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         
         # Configure OpenAI library if API key is present
-        if self.api_key:
+        if self.api_key and HAS_OPENAI and OpenAI is not None:
             self.client = OpenAI(api_key=self.api_key)
+            print(f'✅ OpenAI client initialized successfully (api_key length: {len(self.api_key)})')
         else:
             self.client = None
-            print("WARNING: OPENAI_API_KEY not configured. Local Ollama or heuristics will be utilized.")
+            if not HAS_OPENAI:
+                print("⚠️  WARNING: openai package not installed. Local Ollama or heuristics will be utilized.")
+            else:
+                print("⚠️  WARNING: OPENAI_API_KEY not configured. Local Ollama or heuristics will be utilized.")
 
         self.ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434")
         self.ollama_model = os.getenv("OLLAMA_MODEL", "llama3")
 
         # Set Hugging Face token for models from environment
-        hf_token = os.getenv("HF_TOKEN")
-        if hf_token:
-            os.environ["HF_TOKEN"] = hf_token
-            
-        self.whisper_pipeline = None
+        self.hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN")
+        if self.hf_token:
+            os.environ["HUGGINGFACE_HUB_TOKEN"] = self.hf_token
+            os.environ["HF_TOKEN"] = self.hf_token
+
+        self.whisper_model = None
         self.diarization_pipeline = None
         self.diarization_enabled = True
+        self.pyannote_model = os.getenv("PYANNOTE_MODEL", "pyannote/speaker-diarization-3.1")
 
-    def _get_whisper_pipeline(self):
-        if not HAS_TRANSFORMERS:
-            raise RuntimeError("Hugging Face transformers package is not installed.")
-        if self.whisper_pipeline is None:
-            device = 0 if torch.cuda.is_available() else -1
-            self.whisper_pipeline = pipeline(
-                "automatic-speech-recognition", 
-                model="openai/whisper-base", 
-                device=device
+    def _get_whisper_model(self):
+        if not HAS_FASTER_WHISPER:
+            raise RuntimeError("Faster Whisper package ('faster-whisper') is not installed.")
+
+        if self.whisper_model is None:
+            device = "cuda" if torch is not None and torch.cuda.is_available() else "cpu"
+            compute_type = "int8_float16" if device == "cuda" else "int8"
+            self.whisper_model = WhisperModel(
+                "openai/whisper-large-v2",
+                device=device,
+                compute_type=compute_type,
             )
-        return self.whisper_pipeline
+            logger.info("Loaded Faster Whisper model on %s", device)
+
+        return self.whisper_model
+
+    def _load_pyannote_pipeline(self):
+        global Pipeline, HAS_PYANNO
+        if HAS_PYANNO and Pipeline is not None:
+            return Pipeline
+
+        try:
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", message=r".*torchcodec.*", category=UserWarning)
+                Pipeline = importlib.import_module("pyannote.audio").Pipeline
+            HAS_PYANNO = True
+            return Pipeline
+        except Exception as exc:
+            Pipeline = None
+            HAS_PYANNO = False
+            logger.warning("Pyannote audio is unavailable: %s", exc)
+            return None
 
     def _get_diarization_pipeline(self):
-        if not self.diarization_enabled or not HAS_PYANNO:
+        if not self.diarization_enabled:
+            logger.warning("Pyannote audio is disabled.")
             return None
+
+        pipeline_cls = self._load_pyannote_pipeline()
+        if pipeline_cls is None:
+            logger.warning("Pyannote audio is unavailable or disabled.")
+            return None
+
         if self.diarization_pipeline is None:
             try:
-                self.diarization_pipeline = Pipeline.from_pretrained(
-                    "pyannote/speaker-diarization",
-                    use_auth_token=os.getenv("HF_TOKEN"),
+                device = "cuda" if torch is not None and torch.cuda.is_available() else "cpu"
+                self.diarization_pipeline = pipeline_cls.from_pretrained(
+                    self.pyannote_model,
+                    use_auth_token=self.hf_token,
+                    device=device,
                 )
+                logger.info("Loaded pyannote diarization pipeline %s on %s", self.pyannote_model, device)
             except Exception as e:
-                print(f"Warning: pyannote diarization unavailable: {e}")
+                logger.error("Warning: pyannote diarization unavailable: %s", e)
                 self.diarization_enabled = False
                 self.diarization_pipeline = None
         return self.diarization_pipeline
 
     def transcribe_audio(self, audio_path: str) -> Dict[str, Any]:
-        """Transcribe audio using Whisper from Hugging Face.
+        """Transcribe audio using faster-whisper with timestamped segments."""
+        if not os.path.exists(audio_path):
+            raise FileNotFoundError(f"Audio file does not exist: {audio_path}")
 
-        Returns dict with 'text' and 'chunks' for timestamps.
-        """
         try:
-            pipe = self._get_whisper_pipeline()
-            result = pipe(audio_path, return_timestamps="word")
-            return {"text": result.get("text", ""), "chunks": result.get("chunks", [])}
-        except Exception as e:
-            print(f"Whisper transcription failed: {e}, using placeholder")
+            model = self._get_whisper_model()
+            segments, _ = model.transcribe(
+                audio_path,
+                beam_size=5,
+                word_timestamps=False,
+                language="en",
+                task="transcribe",
+            )
+
+            text_segments: List[str] = []
+            chunks: List[Dict[str, Any]] = []
+            for segment in segments:
+                if not hasattr(segment, "text"):
+                    continue
+                text = segment.text.strip()
+                if not text:
+                    continue
+                start = float(getattr(segment, "start", 0.0))
+                end = float(getattr(segment, "end", 0.0))
+                text_segments.append(text)
+                chunks.append({"start": start, "end": end, "text": text})
+
+            transcript_text = " ".join(text_segments).strip()
+            logger.info("Transcription complete: %d segments", len(chunks))
+            return {"text": transcript_text, "chunks": chunks}
+        except Exception as exc:
+            logger.exception("Faster Whisper transcription failed")
             return {"text": "[transcript placeholder] Patient reports headache and dizziness.", "chunks": []}
 
     def call_ollama(self, prompt: str, system_prompt: str = "") -> str:
@@ -102,9 +198,22 @@ class OpenAIClient:
                     "temperature": 0.2
                 }
             }
-            response = requests.post(f"{self.ollama_url}/api/generate", json=payload, timeout=30)
-            if response.status_code == 200:
-                return response.json().get("response", "").strip()
+            if requests is not None:
+                response = requests.post(f"{self.ollama_url}/api/generate", json=payload, timeout=30)
+                if response.status_code == 200:
+                    return response.json().get("response", "").strip()
+            else:
+                data = json.dumps(payload).encode("utf-8")
+                request = urllib.request.Request(
+                    f"{self.ollama_url}/api/generate",
+                    data=data,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    body = response.read().decode("utf-8")
+                    parsed = json.loads(body)
+                    return parsed.get("response", "").strip()
         except Exception as e:
             print(f"Ollama local API connection failed: {e}")
         return ""
@@ -435,6 +544,58 @@ Clinical Dialogue:
             "assessment": f"Acutely presenting {symptoms_str.capitalize()}; clinical monitoring recommended.",
             "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
         }
+
+    def extract_medications(self, transcript: str) -> List[Dict[str, str]]:
+        """Extract structured medications from a transcript."""
+        prompt = f"""You are a professional medical extractor. Extract all medications mentioned in the following transcript.
+Return ONLY a JSON object with the schema:
+{{
+  "medications": [
+    {{
+      "name": "Medication Name",
+      "dose": "Dose if mentioned",
+      "frequency": "Frequency if mentioned",
+      "duration": "Duration if mentioned",
+      "route": "Route if mentioned"
+    }}
+  ]
+}}
+If no medications are found, return {{"medications": []}}.
+
+Transcript:
+{transcript}
+"""
+        if self.client:
+            try:
+                response = self.client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[
+                        {"role": "system", "content": "You are a professional medical extractor that outputs valid JSON format."},
+                        {"role": "user", "content": prompt}
+                    ],
+                    response_format={"type": "json_object"},
+                    temperature=0.1
+                )
+                data = json.loads(response.choices[0].message.content.strip())
+                return data.get("medications", [])
+            except Exception as e:
+                pass
+        
+        # Local Ollama Fallback
+        ollama_response = self.call_ollama(prompt, "You are a professional medical extractor that outputs valid JSON format.")
+        if ollama_response:
+            try:
+                clean_json = ollama_response.strip()
+                if clean_json.startswith("```json"):
+                    clean_json = clean_json[7:]
+                if clean_json.endswith("```"):
+                    clean_json = clean_json[:-3]
+                data = json.loads(clean_json.strip())
+                return data.get("medications", [])
+            except Exception:
+                pass
+                
+        return []
 
 # Global singleton client
 openai_client = OpenAIClient()

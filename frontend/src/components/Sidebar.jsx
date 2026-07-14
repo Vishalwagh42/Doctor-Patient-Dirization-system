@@ -19,7 +19,7 @@ const Sidebar = () => {
     { name: 'Settings & Profile', path: '/profile', icon: Settings },
   ];
 
-  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
   const photoUrl = user?.photo ? `${backendHost}${user.photo}` : null;
 
   return (

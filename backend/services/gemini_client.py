@@ -6,8 +6,10 @@ for transcription, speaker separation and SOAP generation.
 It loads environment variable `GEMINI_API_KEY` and falls back gracefully
 if Pyannote or Hugging Face tokens are missing.
 """
+import importlib
 import os
 import json
+import warnings
 from typing import Dict, Any, List
 import torch
 
@@ -18,11 +20,8 @@ try:
 except ImportError:
     HAS_TRANSFORMERS = False
 
-try:
-    from pyannote.audio import Pipeline
-    HAS_PYANNO = True
-except ImportError:
-    HAS_PYANNO = False
+HAS_PYANNO = False
+Pipeline = None
 
 import google.generativeai as genai
 
@@ -57,12 +56,34 @@ class GeminiClient:
             )
         return self.whisper_pipeline
 
-    def _get_diarization_pipeline(self):
-        if not self.diarization_enabled or not HAS_PYANNO:
+    def _load_pyannote_pipeline(self):
+        global Pipeline, HAS_PYANNO
+        if HAS_PYANNO and Pipeline is not None:
+            return Pipeline
+
+        try:
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", message=r".*torchcodec.*", category=UserWarning)
+                Pipeline = importlib.import_module("pyannote.audio").Pipeline
+            HAS_PYANNO = True
+            return Pipeline
+        except Exception as exc:
+            Pipeline = None
+            HAS_PYANNO = False
+            print(f"Warning: pyannote diarization unavailable: {exc}")
             return None
+
+    def _get_diarization_pipeline(self):
+        if not self.diarization_enabled:
+            return None
+
+        pipeline_cls = self._load_pyannote_pipeline()
+        if pipeline_cls is None:
+            return None
+
         if self.diarization_pipeline is None:
             try:
-                self.diarization_pipeline = Pipeline.from_pretrained(
+                self.diarization_pipeline = pipeline_cls.from_pretrained(
                     "pyannote/speaker-diarization",
                     use_auth_token=os.getenv("HF_TOKEN"),
                 )

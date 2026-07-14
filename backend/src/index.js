@@ -14,6 +14,13 @@ const { logInfo } = require('./utils/logger');
 
 dotenv.config();
 
+// Verify API key is loaded
+if (process.env.OPENAI_API_KEY) {
+  console.log('✅ OPENAI_API_KEY loaded successfully (length:', process.env.OPENAI_API_KEY.length, ')');
+} else {
+  console.warn('⚠️  OPENAI_API_KEY is NOT configured in .env file');
+}
+
 const app = express();
 const server = http.createServer(app);
 const io = new socketIo.Server(server, {

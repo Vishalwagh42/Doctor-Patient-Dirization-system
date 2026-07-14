@@ -2,19 +2,26 @@ import os
 import traceback
 import subprocess
 import sys
+from pathlib import Path
 from typing import Dict, Any, List
 
-# Try imports
-try:
-    from backend.services.openai_client import openai_client
-except ImportError:
-    from services.openai_client import openai_client
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+# Ensure both project-root and backend-local imports work.
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
+for path in (PROJECT_ROOT, CURRENT_DIR):
+    if path not in sys.path:
+        sys.path.insert(0, path)
 
 try:
-    import whisper
-    HAS_WHISPER = True
+    from .services.openai_client import openai_client, HAS_FASTER_WHISPER
 except ImportError:
-    HAS_WHISPER = False
+    try:
+        from services.openai_client import openai_client, HAS_FASTER_WHISPER
+    except ImportError:
+        from backend.services.openai_client import openai_client, HAS_FASTER_WHISPER
 
 try:
     import spacy
@@ -22,17 +29,9 @@ try:
 except ImportError:
     HAS_SPACY = False
 
-# Load models lazily to conserve RAM/VRAM
-whisper_model = None
-spacy_nlp = None
+HAS_WHISPER = HAS_FASTER_WHISPER
 
-def get_whisper_model():
-    global whisper_model
-    if not HAS_WHISPER:
-        raise RuntimeError("Whisper package ('openai-whisper') is not installed.")
-    if whisper_model is None:
-        whisper_model = whisper.load_model("base")
-    return whisper_model
+spacy_nlp = None
 
 def get_spacy_nlp():
     global spacy_nlp
@@ -222,28 +221,27 @@ def process_conversation(file_path: str, doctor_name: str = None, patient_id: st
     6. Generates full SOAP medical note structure using OpenAI API
     """
     try:
-        # 1) Transcribe audio using Whisper
-        if HAS_WHISPER and file_path and os.path.exists(file_path):
-            model = get_whisper_model()
-            result = model.transcribe(file_path)
-            transcript = result.get("text", "")
-            
-            segments = []
-            for segment in result.get("segments", []):
+        # 1) Transcribe audio using Faster Whisper and local ASR
+        if file_path and os.path.exists(file_path):
+            transcription_result = openai_client.transcribe_audio(file_path)
+            transcript = transcription_result.get("text", "")
+
+            chunks = []
+            for segment in transcription_result.get("chunks", []):
                 text_seg = segment.get("text", "").strip()
                 if text_seg:
-                    segments.append({
-                        "timestamp": (segment.get("start", 0), segment.get("end", 0)),
+                    chunks.append({
+                        "timestamp": (segment.get("start", 0.0), segment.get("end", 0.0)),
                         "text": text_seg,
                     })
-            transcription_result = {"text": transcript, "chunks": segments}
+            transcription_result["chunks"] = chunks
         else:
-            # Placeholder transcript if whisper is unavailable or audio file missing
+            # Placeholder transcript if audio file is missing or ASR failed
             transcript = "[Placeholder Audio Transcript] Hello Doctor. I've been feeling extremely dizzy and having a severe headache since yesterday. Let's see, I took Ibuprofen and Paracetamol, but it's not going away."
             transcription_result = {
                 "text": transcript,
                 "chunks": [
-                    {"timestamp": (0, 3.5), "text": "Hello Doctor. I've been feeling extremely dizzy and having a severe headache since yesterday."},
+                    {"timestamp": (0.0, 3.5), "text": "Hello Doctor. I've been feeling extremely dizzy and having a severe headache since yesterday."},
                     {"timestamp": (3.6, 7.8), "text": "Let's see, I took Ibuprofen and Paracetamol, but it's not going away."}
                 ]
             }
@@ -259,14 +257,15 @@ def process_conversation(file_path: str, doctor_name: str = None, patient_id: st
         # 3) Extract clinical entities using spaCy NLP
         clinical_entities = extract_clinical_entities(transcript)
         extracted_symptoms = clinical_entities.get("symptoms", [])
-        extracted_medicines = clinical_entities.get("treatments", [])
+        extracted_medicines = openai_client.extract_medications(transcript)
+        medicines_names = [m.get("name", "") for m in extracted_medicines if isinstance(m, dict)] if extracted_medicines else clinical_entities.get("treatments", [])
         extracted_diagnoses = clinical_entities.get("diagnoses", [])
         
         # 4) Run clinical checklist and completeness assessment
         clinical_checklist = analyze_clinical_completeness(transcript)
         
         # 5) Analyze drug safety interactions
-        drug_safety = check_drug_safety_alerts(extracted_medicines)
+        drug_safety = check_drug_safety_alerts(medicines_names)
 
         # 6) Generate SOAP note using OpenAI/Ollama
         soap_note = openai_client.generate_soap(conversation)
@@ -292,11 +291,32 @@ def process_conversation(file_path: str, doctor_name: str = None, patient_id: st
             "diarization_source": conversation.get("or_data", {}).get("source", "unknown")
         }
 
+        formatted_dialogue = ""
+        turns = conversation.get("turns", [])
+        d_name = doctor_name if doctor_name else "Doctor"
+        p_name = patient_id if patient_id else "Patient"
+        
+        if not turns:
+            doctor_list = conversation.get("doctor", [])
+            patient_list = conversation.get("patient", [])
+            max_len = max(len(doctor_list), len(patient_list))
+            for i in range(max_len):
+                if i < len(doctor_list):
+                    formatted_dialogue += f"{d_name}: {doctor_list[i].get('text', '')}\n"
+                if i < len(patient_list):
+                    formatted_dialogue += f"{p_name}: {patient_list[i].get('text', '')}\n"
+        else:
+            for turn in turns:
+                speaker_role = turn.get('speaker', 'Unknown')
+                speaker_name = d_name if speaker_role.lower() == 'doctor' else (p_name if speaker_role.lower() == 'patient' else speaker_role)
+                formatted_dialogue += f"{speaker_name}: {turn.get('text', '')}\n"
+
         return {
             "status": "success",
             "conversation": conversation,
             "soap_note": soap_note,
             "raw_transcript": transcript,
+            "formatted_transcript": formatted_dialogue.strip(),
             "symptoms": extracted_symptoms,
             "medicines": extracted_medicines,
             "diagnoses": extracted_diagnoses,

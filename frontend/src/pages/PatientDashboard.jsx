@@ -169,7 +169,7 @@ const PatientDashboard = () => {
   const allMeds = Array.from(new Set(sessions.flatMap(s => s.extractedMedicines || [])));
   const allSymptoms = Array.from(new Set(sessions.flatMap(s => s.extractedSymptoms || [])));
   const latestSession = sessions[0] || null;
-  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+  const backendHost = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">

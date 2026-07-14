@@ -1,0 +1,469 @@
+{
+  "session-726c53a1": {
+    "id": "session-726c53a1",
+    "doctorId": "5cda356a-54cd-40fc-ad7c-b046e77464e5",
+    "doctorName": "Dr. Test",
+    "patientId": "patient-7044a4b3",
+    "patientName": "Alice Example",
+    "consentStatus": true,
+    "sessionStatus": "active",
+    "segments": [],
+    "summary": "",
+    "soapNote": {},
+    "extractedSymptoms": [],
+    "extractedMedicines": [],
+    "followUpNotes": [],
+    "urgencyLevel": "Low",
+    "dateTime": "2026-06-30T14:11:27.559054"
+  },
+  "session-051256ea": {
+    "id": "session-051256ea",
+    "doctorId": "f32db8c3-4f86-4303-8993-5a3329e498cc",
+    "doctorName": "Vishal Pamasaheb Wagh",
+    "patientId": "patient-13c9a724",
+    "patientName": "vijay",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "Hello, hello, hello, hello, hello.",
+        "timestamp": "2026-06-30T09:13:33.139Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "vijay",
+        "text": "Paracetamol Paracetamol.",
+        "timestamp": "2026-06-30T09:13:35.981Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing headache, dizziness over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Headache, dizziness; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T14:43:57.707183",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-051256ea_0_session-session-051256ea-1782810815601.webm",
+        "filename": "session-051256ea_0_session-session-051256ea-1782810815601.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  },
+  "session-ca7a3ca4": {
+    "id": "session-ca7a3ca4",
+    "doctorId": "cbbbb16d-e0f7-45ca-9d1d-62074bc2a78b",
+    "doctorName": "Vishal Pamasaheb Wagh",
+    "patientId": "patient-demo-001",
+    "patientName": "Asha Patel",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "MMM, hello.",
+        "timestamp": "2026-06-30T09:18:08.735Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "Hello.",
+        "timestamp": "2026-06-30T09:18:10.569Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "How are you?",
+        "timestamp": "2026-06-30T09:18:14.020Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "I'm not feeling well. I'm feeling fewer from few days. OK, uh.",
+        "timestamp": "2026-06-30T09:18:20.514Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "Uh.",
+        "timestamp": "2026-06-30T09:18:24.586Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "I give you some medicines, you can take that.",
+        "timestamp": "2026-06-30T09:18:28.859Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "OK, which medicine? Uh, I suggest you paracetamol.",
+        "timestamp": "2026-06-30T09:18:34.946Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "Using this.",
+        "timestamp": "2026-06-30T09:18:37.600Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing headache, dizziness over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Headache, dizziness; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T14:48:55.788852",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-ca7a3ca4_0_session-session-ca7a3ca4-1782811117073.webm",
+        "filename": "session-ca7a3ca4_0_session-session-ca7a3ca4-1782811117073.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  },
+  "session-fc9c5b9f": {
+    "id": "session-fc9c5b9f",
+    "doctorId": "cbbbb16d-e0f7-45ca-9d1d-62074bc2a78b",
+    "doctorName": "Vishal Pamasaheb Wagh",
+    "patientId": "patient-demo-001",
+    "patientName": "Asha Patel",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "Hello. Hello.",
+        "timestamp": "2026-06-30T09:20:31.303Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "OK, how are you feeling? I'm good. I'm good today. But uh, I have a, uh, some fever, OK. Uh, from how much days you are feeling fever, uh, past Tuesday I have a fever, OK.",
+        "timestamp": "2026-06-30T09:20:45.943Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "OK.",
+        "timestamp": "2026-06-30T09:20:48.173Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "OK, uh, uh, have you ever stomach pain? No, no, no, no, I just have a fever. OK, I will suggest you some medicines. Which type of medicine you suggest me?",
+        "timestamp": "2026-06-30T09:20:57.908Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "Vishal Pamasaheb Wagh",
+        "text": "You take paracetamol and one dolo.",
+        "timestamp": "2026-06-30T09:21:01.575Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "Asha Patel",
+        "text": "OK.",
+        "timestamp": "2026-06-30T09:21:03.401Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing fever, pain over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Fever, pain; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T14:51:18.225218",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-fc9c5b9f_0_session-session-fc9c5b9f-1782811262959.webm",
+        "filename": "session-fc9c5b9f_0_session-session-fc9c5b9f-1782811262959.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  },
+  "session-0a04c7a3": {
+    "id": "session-0a04c7a3",
+    "doctorId": "34877827-7bf4-4638-989d-a8661be804fe",
+    "doctorName": "kushal",
+    "patientId": "patient-a89eb06e",
+    "patientName": "pat. kushal",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "Hello. Hello. Hello. Hello. What's up?",
+        "timestamp": "2026-06-30T09:35:07.851Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "pat. kushal",
+        "text": "Hello.",
+        "timestamp": "2026-06-30T09:35:09.883Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "0650 Paracetamol.",
+        "timestamp": "2026-06-30T09:35:13.547Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "pat. kushal",
+        "text": "Stomach ache. Headache.",
+        "timestamp": "2026-06-30T09:35:15.580Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing headache, dizziness over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Headache, dizziness; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T15:05:29.766327",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-0a04c7a3_0_session-session-0a04c7a3-1782812115120.webm",
+        "filename": "session-0a04c7a3_0_session-session-0a04c7a3-1782812115120.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  },
+  "session-e793e30d": {
+    "id": "session-e793e30d",
+    "doctorId": "34877827-7bf4-4638-989d-a8661be804fe",
+    "doctorName": "kushal",
+    "patientId": "patient-a89eb06e",
+    "patientName": "pat. kushal",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "So hey, what's happening to you?",
+        "timestamp": "2026-06-30T09:36:24.147Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "pat. kushal",
+        "text": "I have a I have a stomach ache, headache, diarrhea, typhoid, liver, kidney. OK, fine. I'll I'll recommend you, I'll suggest you some medicines you can take that you can take it. Take a Dolo 650 paracetamol and discipline. Hello.",
+        "timestamp": "2026-06-30T09:36:48.319Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing headache over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Headache; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T15:07:03.228752",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-e793e30d_0_session-session-e793e30d-1782812207715.webm",
+        "filename": "session-e793e30d_0_session-session-e793e30d-1782812207715.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  },
+  "session-70453497": {
+    "id": "session-70453497",
+    "doctorId": "34877827-7bf4-4638-989d-a8661be804fe",
+    "doctorName": "kushal",
+    "patientId": "patient-033c1daa",
+    "patientName": "kushallll",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "Hey what's up? I am experiencing severe headache and stomach ache.",
+        "timestamp": "2026-06-30T09:50:59.294Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "kushallll",
+        "text": "Sure, I'll give you some medicine. Take it so that you will get cure. Take a Dolo 650, aspirin and paracetamol.",
+        "timestamp": "2026-06-30T09:51:09.258Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "OK.",
+        "timestamp": "2026-06-30T09:51:10.473Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing headache over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Headache; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T15:21:29.093101",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-70453497_0_session-session-70453497-1782813070099.webm",
+        "filename": "session-70453497_0_session-session-70453497-1782813070099.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  },
+  "session-34b2a0a2": {
+    "id": "session-34b2a0a2",
+    "doctorId": "34877827-7bf4-4638-989d-a8661be804fe",
+    "doctorName": "kushal",
+    "patientId": "patient-033c1daa",
+    "patientName": "kushallll",
+    "consentStatus": true,
+    "sessionStatus": "active",
+    "segments": [],
+    "summary": "",
+    "soapNote": {},
+    "extractedSymptoms": [],
+    "extractedMedicines": [],
+    "followUpNotes": [],
+    "urgencyLevel": "Low",
+    "dateTime": "2026-06-30T15:22:05.986349"
+  },
+  "session-39722dce": {
+    "id": "session-39722dce",
+    "doctorId": "34877827-7bf4-4638-989d-a8661be804fe",
+    "doctorName": "kushal",
+    "patientId": "patient-033c1daa",
+    "patientName": "kushallll",
+    "consentStatus": true,
+    "sessionStatus": "completed",
+    "segments": [
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "Hey, Doctor. Hello.",
+        "timestamp": "2026-06-30T09:55:26.963Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "kushallll",
+        "text": "I I have a fever, uh, from past days.",
+        "timestamp": "2026-06-30T09:55:31.638Z"
+      },
+      {
+        "speaker": "Doctor",
+        "speakerName": "kushal",
+        "text": "Sure, umm, I'll suggest you some medicines. You will get cure. Which type of medicine you will suggest me? Uh, I'll suggest you some uh, Dolo 650 and uh, paracetamol.",
+        "timestamp": "2026-06-30T09:55:44.416Z"
+      },
+      {
+        "speaker": "Patient",
+        "speakerName": "kushallll",
+        "text": "OK. Thank you, Doctor.",
+        "timestamp": "2026-06-30T09:55:46.849Z"
+      }
+    ],
+    "summary": "Patient reports experiencing headache, dizziness over the past few days.",
+    "soapNote": {
+      "subjective": "Patient reports experiencing fever over the past few days.",
+      "objective": "No focal physical examination findings recorded in dialogue transcript.",
+      "assessment": "Acutely presenting Fever; clinical monitoring recommended.",
+      "plan": "Prescribe rest, hydration, standard symptom management, and follow-up if symptoms persist."
+    },
+    "extractedSymptoms": [
+      "Dizziness",
+      "Headache"
+    ],
+    "extractedMedicines": [],
+    "followUpNotes": [
+      "Schedule follow-up appointment as directed in clinical plan."
+    ],
+    "urgencyLevel": "Medium",
+    "dateTime": "2026-06-30T15:26:05.708309",
+    "uploads": [
+      {
+        "file": "uploads\\audio\\session-39722dce_0_session-session-39722dce-1782813346678.webm",
+        "filename": "session-39722dce_0_session-session-39722dce-1782813346678.webm"
+      }
+    ],
+    "rawTranscript": "[transcript placeholder] Patient reports headache and dizziness.",
+    "drugSafetyAlerts": [],
+    "clinicalChecklist": null
+  }
+}

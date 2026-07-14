@@ -218,17 +218,40 @@ router.put('/profile', authenticateToken, uploadAvatar.single('photo'), async (r
 
     await user.save();
 
+    // If patient user has no patientId yet, create one now.
+    if (user.role === 'patient' && !user.patientId) {
+      user.patientId = await generatePatientId();
+      await user.save();
+    }
+
     // Synchronize updates to Patient model if patient
-    if (user.role === 'patient' && user.patientId) {
-      const patient = await Patient.findOne({ patientId: user.patientId });
-      if (patient) {
+    if (user.role === 'patient') {
+      let patient = null;
+      if (user.patientId) {
+        patient = await Patient.findOne({ patientId: user.patientId });
+      }
+
+      if (!patient) {
+        patient = new Patient({
+          name: user.name,
+          email: user.email,
+          patientId: user.patientId,
+          queueStatus: 'queued',
+          queueTime: new Date(),
+          phone: user.phone,
+          gender: user.gender,
+          age: user.age,
+          photo: user.photo,
+        });
+      } else {
         patient.name = user.name;
         patient.phone = user.phone;
         patient.gender = user.gender;
         patient.age = user.age;
         if (user.photo) patient.photo = user.photo;
-        await patient.save();
+        if (!patient.queueTime) patient.queueTime = new Date();
       }
+      await patient.save();
     }
 
     res.json({

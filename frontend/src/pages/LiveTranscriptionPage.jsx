@@ -9,7 +9,7 @@ const LiveTranscriptionPage = () => {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const socketRef = useRef(null);
-  const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+  const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
   const [session, setSession] = useState(null);
   const [transcript, setTranscript] = useState([]);
   const [recording, setRecording] = useState(false);
@@ -55,7 +55,7 @@ const LiveTranscriptionPage = () => {
     const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
     chunksRef.current = [];
     const formData = new FormData();
-    formData.append('audio', blob, `session-${sessionId}-${Date.now()}.webm`);
+    formData.append('file', blob, `session-${sessionId}-${Date.now()}.webm`);
     try {
       await uploadAudio(sessionId, formData);
     } catch (err) {
@@ -103,7 +103,17 @@ const LiveTranscriptionPage = () => {
   };
 
   const stopRecording = async () => {
-    if (mediaRecorderRef.current) mediaRecorderRef.current.stop();
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      await new Promise((resolve) => {
+        const recorder = mediaRecorderRef.current;
+        const originalOnStop = recorder.onstop;
+        recorder.onstop = async (event) => {
+          if (originalOnStop) await originalOnStop(event);
+          resolve();
+        };
+        recorder.stop();
+      });
+    }
     if (recognitionRef.current) recognitionRef.current.stop();
     setRecording(false);
   };
@@ -113,6 +123,23 @@ const LiveTranscriptionPage = () => {
     try {
       if (recording) await stopRecording();
       await completeSession(sessionId);
+      // Poll backend until SOAP note appears (background processing completes)
+      const maxAttempts = 25;
+      let attempts = 0;
+      let loaded = false;
+      while (attempts < maxAttempts && !loaded) {
+        try {
+          const { data } = await fetchSession(sessionId);
+          if (data && data.soapNote && Object.keys(data.soapNote).length > 0) {
+            loaded = true;
+            break;
+          }
+        } catch (err) {
+          // ignore and retry
+        }
+        attempts += 1;
+        await new Promise((r) => setTimeout(r, 1000));
+      }
       navigate(`/session/${sessionId}/summary`);
     } catch (err) {
       setError('AI summary synthesis failed. Check network or LLM APIs.');
