@@ -21,7 +21,11 @@ const RegisterPage = () => {
       saveAuth({ token: data.token, user: data.user });
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.response?.data?.error || 'Registration failed');
+      const detail = err.response?.data?.detail;
+      const message = Array.isArray(detail)
+        ? detail.map((item) => item.msg).join(' ')
+        : detail || err.response?.data?.error;
+      setError(message || 'Registration failed. Please check your details and try again.');
     }
   };
 
@@ -74,7 +78,7 @@ const RegisterPage = () => {
           </div>
           <div>
             <label className="label">Password</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input-field" required />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input-field" minLength={6} required />
           </div>
           <button type="submit" className="btn-primary w-full py-3 shadow-medical-500/25 hover:shadow-medical-500/40">
             Create Account

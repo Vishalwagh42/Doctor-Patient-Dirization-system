@@ -31,12 +31,16 @@ app = FastAPI(
 # Enable CORS for frontend and Node.js integrations
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 from fastapi.staticfiles import StaticFiles
 
 # Configure Audio Storage
@@ -126,7 +130,7 @@ OTP_STORE: Dict[str, Dict[str, Any]] = {}
 @app.on_event("startup")
 async def startup_db_client():
     global client, db, users_collection, sessions_collection, patients_collection, conversations_collection
-    MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/doctor_dirization")
+    MONGO_URI = os.getenv("MONGO_URI", "mongodb://host.docker.internal:27017/doctor_dirization")
     client = AsyncIOMotorClient(MONGO_URI)
     db = client.get_database()
     users_collection = db.get_collection("users")

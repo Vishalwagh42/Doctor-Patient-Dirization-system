@@ -1,0 +1,16 @@
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.30.0,<1.0.0
+pydantic>=2.7.4,<3.0.0
+email-validator
+python-multipart
+python-dotenv
+numpy
+requests
+openai-whisper
+pyannote.audio
+openai
+spacy
+transformers
+torch
+torchaudio
+motor
